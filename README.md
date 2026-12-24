@@ -1,73 +1,72 @@
-# mateo_for_chatgpt
+# mateo_plugin
 
-Plugin de **Mateo Finance** para ChatGPT (y Codex): un paquete que instala de una vez las **skills** y la **conexión MCP** (app) de Mateo Finance, para que el asistente de IA del usuario revise sus finanzas personales en Chile.
+Repositorio mínimo para publicar **Mateo Finance** (MCP + skills) en las tiendas de **ChatGPT**, **Claude** y **Grok Bot / Cursor**, más notas de envío para **Gemini**.
 
-> Estado: v0.1.0, listo para preparar el envío al directorio público de ChatGPT. Beta cerrada por invitación. Ver [docs/SUBMISSION.md](docs/SUBMISSION.md) para el checklist de envío.
+## Estructura
 
-## Español
+| Ruta | Uso |
+|------|-----|
+| `skills/` | **Fuente única** de las cinco skills (`mateo-finance-guide`, `mateo-account-briefing`, `mateo-classify-movements`, `mateo-financial-goal`, `mateo-proactive-updates`). |
+| `chatgpt/` | Raíz del ZIP para OpenAI (manifiesto portable + `mcp.json` + assets + copia de `skills/`). |
+| `claude/` | Carpeta que Anthropic lee en GitHub (`Plugin path = claude`). |
+| `grokbot/` | Manifiesto Cursor/Grok Bot + `mcp.json` + assets + copia de `skills/`. |
 
-### Qué es
+Cada tienda exige rutas relativas dentro de su carpeta de envío; los ZIP y los portales **no resuelven** symlinks ni `../`. Por eso `skills/` se **copia** tal cual en `chatgpt/skills/`, `claude/skills/` y `grokbot/skills/`. Tras editar la fuente en `skills/`, vuelve a copiar (o regenera con tu propio script local; no vive en este repo).
 
-[Mateo Finance](https://mateofinance.com) es un servicio de finanzas personales "AI-first": el usuario conecta sus bancos (acceso **solo lectura**) y usa su propio asistente de IA para consultar saldos, movimientos y resúmenes. Este repositorio contiene el plugin que empaqueta:
+Conector MCP remoto común: `https://app.mateofinance.com/mcp` (OAuth; scopes típicos `finance.read` y `categories.write` en ChatGPT).
 
-- **Conexión MCP** a `https://app.mateofinance.com/mcp` (streamable HTTP, OAuth con registro dinámico de clientes).
-- **5 skills** en español de Chile:
+---
 
-| Skill | Para qué |
-| --- | --- |
-| `mateo-finance-guide` | Onboarding: qué se puede hacer y cómo están ordenados los datos |
-| `mateo-account-briefing` | **Siempre primero**: contexto de la cuenta, saldos, gastos de 7 días y gráfico por categoría |
-| `mateo-classify-movements` | Prioridad uno: clasificar movimientos sin categoría con el usuario |
-| `mateo-financial-goal` | Pedir y guardar la meta de dinero del usuario |
-| `mateo-proactive-updates` | Resúmenes periódicos con tareas programadas de ChatGPT |
+## ChatGPT (OpenAI)
 
-### Cómo instalarlo
+1. Empaqueta **solo** el contenido de `chatgpt/` (no commitees el ZIP):
 
-1. **Directorio público de ChatGPT** (cuando esté publicado): buscar "Mateo Finance" en Plugins e instalar; se agregan las skills y la conexión. Estado del envío: ver [docs/SUBMISSION.md](docs/SUBMISSION.md).
-2. **ZIP personal** (disponible hoy): ejecutar `scripts/build_zip.sh` y subir `release/mateo-finance-0.1.0.zip` desde Plugins → subir plugin. Un admin de workspace también puede importar este repositorio como marketplace desde Admin → Plugins.
-3. **Conexión manual del MCP**, sin plugin: seguir los pasos de <https://app.mateofinance.com/instalar> (ChatGPT, Claude y Grok Bot) con la URL `https://app.mateofinance.com/mcp`.
+   ```bash
+   cd chatgpt && zip -r ../mateo-finance-chatgpt.zip .
+   ```
 
-Mateo Finance está en **beta cerrada**: se necesita una invitación para entrar.
+2. Sube el ZIP en el flujo de revisión de plugins de OpenAI.
+3. Requisitos habituales de revisión: verificación de identidad/marca, dominio `mateofinance.com`, OAuth con DCR en `mcp.json`, cuenta demo con bancos de prueba y casos en `plugin.json` → `extensions.com.openai.review`.
 
-### Qué datos expone
+---
 
-Al autorizar la conexión (alcances `finance.read` y `categories.write`), el asistente puede leer: saldos por producto bancario, movimientos (fecha, monto, moneda, glosa, comercio, tipo, categoría), pagos próximos, categorías, reportes de sincronización y el análisis de IA. Puede escribir solo categorías (clasificar movimientos o crear categorías) y, cuando el servidor lo habilite, la meta financiera. **Nunca** mueve dinero ni se piden claves bancarias en el chat. Detalle en [PRIVACY.md](PRIVACY.md) y en <https://mateofinance.com/privacidad>.
+## Claude (Anthropic)
 
-### Desarrollo
+1. Repo público: `https://github.com/catholiclab/mateo_plugin`.
+2. En el portal de plugins de Claude, **Plugin path** = `claude` (sin ZIP).
+3. Si el conector MCP no aparece solo, regístralo apuntando a `claude/.mcp.json` / URL `https://app.mateofinance.com/mcp`.
+4. Revisa `claude/README.md` (requerido por Claude) y las cinco skills en `claude/skills/`.
 
-```bash
-python3 scripts/validate.py          # valida plugin.json, mcp.json, skills, iconos, marketplaces
-bash scripts/build_zip.sh            # ZIP de envío en release/ (ignorado por git)
-python3 scripts/sync_codex_compat.py # regenera .codex-plugin/ y .mcp.json desde los archivos portables
-python3 scripts/make_placeholder_icons.py  # iconos provisorios (reemplazar por el logo oficial)
-```
+---
 
-Estructura:
+## Grok Bot / Cursor
 
-```
-.agents/plugins/marketplace.json     marketplace del repo (ChatGPT/Codex)
-.claude-plugin/marketplace.json      marketplace compatible con Claude
-plugins/mateo-finance/
-  plugin.json                        manifiesto portable (Agent Plugins) + extensions.com.openai
-  mcp.json                           conexión MCP + OAuth
-  .codex-plugin/plugin.json, .mcp.json   copia de compatibilidad Codex (generada)
-  skills/<skill>/SKILL.md (+ references/)
-  assets/                            iconos (PLACEHOLDER)
-docs/SUBMISSION.md                   checklist del directorio público
-scripts/                             validate.py, build_zip.sh, sync_codex_compat.py, make_placeholder_icons.py
-```
+1. Envío en [Submit a plugin](https://grok.com/marketplace/submit-a-plugin): repo `catholiclab/mateo_plugin` (carpeta `grokbot/`) o URL del MCP; marca **Grok Bot** y **Cursor** según corresponda (sin ZIP).
+2. Logo en `grokbot/assets/` y cuenta demo para revisión.
+3. **Grok chat** en marketplace figura como *coming soon*; hoy el MCP manual suele configurarse en [grok.com/connectors](https://grok.com/connectors).
 
-Licencia: [MIT](LICENSE). Soporte: <soporte@mateofinance.com> ([SUPPORT.md](SUPPORT.md)).
+---
 
-## English
+## Gemini (Google Connected Apps Platform)
 
-**Mateo Finance for ChatGPT** is a plugin (skills + remote MCP connection) for [Mateo Finance](https://mateofinance.com), an AI-first personal-finance service for Chile. Users connect their banks (read-only) and talk to their own AI assistant about balances, transactions and spending.
+**Diferencia clave:** la tienda de consumo de Gemini **no sube skills** del repo. Solo registras el **servidor MCP remoto** + **OAuth 2.1** (PKCE + DCR). Las reglas de las cinco skills (empezar por el resumen, nunca pedir claves bancarias, no asesoría de inversión, no mover dinero, no mezclar monedas) deben vivir en las **`instructions` del servidor MCP** y en las descripciones de cada tool en el backend.
 
-- **MCP**: `https://app.mateofinance.com/mcp` (streamable HTTP, OAuth with dynamic client registration; scopes `finance.read`, `categories.write`).
-- **Skills** (Spanish, Chile): guide/onboarding, account briefing (always first: balances, last-7-days spending, simple category chart), classify uncategorized transactions (priority one), financial goal, and scheduled updates.
-- **Install**: public ChatGPT plugin directory (once approved), personal ZIP (`scripts/build_zip.sh` → `release/mateo-finance-0.1.0.zip`), or manual MCP connection at <https://app.mateofinance.com/instalar>.
-- **Closed beta**, invite-only. Informational only, not financial advice. The assistant never moves money and bank passwords are never requested in chat.
-- **Data exposed**: balances, transactions (date, amount, currency, description, merchant, type, category), upcoming payments, categories, sync reports and the AI analysis; write access is limited to categories (and the financial goal when enabled). See [PRIVACY.md](PRIVACY.md).
-- **Submission checklist** for the public directory: [docs/SUBMISSION.md](docs/SUBMISSION.md).
+Los skills sí pueden empaquetarse aparte para **Gemini CLI** (`gemini-extension.json`) o **Gemini Enterprise** (ZIPs propios); este repo no incluye esos paquetes.
 
-License: MIT. Support: <soporte@mateofinance.com>.
+**Pasos de envío (resumen):**
+
+1. Solicitar acceso preview en [Google Connected Apps](https://developers.google.com/connected-apps).
+2. Registrar la app en Google Connected Console (MCP URL, OAuth, branding).
+3. Probar con testers `@gmail.com`.
+4. Enviar a revisión.
+
+### Backlog (backend / producto Gemini)
+
+- [ ] Servir `https://app.mateofinance.com/.well-known/google-connected-apps` con `200` sin redirects y cuerpo `{"verification_tokens":[...]}` (hoy `404`).
+- [ ] Permitir redirect URIs de Google (`https://oauth-redirect.googleusercontent.com/r/*`, `/a/*`, sandbox/test) y verificar que `refresh_token` no rote al refrescar.
+- [ ] Reforzar `instructions` del servidor MCP y descripciones de tools con las reglas clave de los skills.
+- [ ] Logo SVG cuadrado ≥500 px + PNG 512×512; ficha en inglés/español (&lt;30 palabras, ≥3 capacidades, ≥3 prompts de ejemplo con `@MateoFinance`).
+
+---
+
+Licencia MIT en `LICENSE`. Sitio y soporte: [mateofinance.com](https://mateofinance.com).
