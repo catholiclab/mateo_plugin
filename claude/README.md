@@ -1,0 +1,3 @@
+# Mateo Finance (plugin Claude)
+
+Mateo Finance conecta tus cuentas bancarias en Chile con Claude mediante un servidor MCP remoto en `https://app.mateofinance.com/mcp` y OAuth. El acceso a los bancos es **solo lectura**: no transfiere dinero, no paga facturas ni recomienda inversiones. Incluye cinco skills para guiar el onboarding, el resumen de cuenta, la clasificación de movimientos, metas de ahorro y recordatorios periódicos. Tras instalar, autoriza el conector MCP y conecta tus bancos desde app.mateofinance.com (beta cerrada por invitación). Tus claves bancarias nunca se piden en el chat. Privacidad y términos en mateofinance.com.

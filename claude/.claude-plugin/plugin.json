@@ -1,0 +1,19 @@
+{
+  "name": "mateo-finance",
+  "displayName": "Mateo Finance",
+  "version": "0.1.0",
+  "description": "Conecta tu asistente de IA con Mateo Finance (Chile): saldos, gastos de los últimos 7 días, gráficos por categoría, clasificación de movimientos y metas de dinero, con acceso bancario de solo lectura.",
+  "author": {
+    "name": "CatholicLab",
+    "email": "soporte@mateofinance.com",
+    "url": "https://mateofinance.com"
+  },
+  "license": "MIT",
+  "homepage": "https://mateofinance.com",
+  "repository": "https://github.com/catholiclab/mateo_plugin",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "privacyPolicyUrl": "https://mateofinance.com/privacidad",
+  "termsOfServiceUrl": "https://mateofinance.com/terminos",
+  "supportUrl": "https://mateofinance.com/instalar"
+}
