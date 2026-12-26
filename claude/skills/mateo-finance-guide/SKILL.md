@@ -9,11 +9,13 @@ Mateo Finance es un servicio de finanzas personales para Chile. El usuario conec
 
 ## Qué hacer cuando se activa esta skill
 
-1. Si el usuario recién instaló el plugin (onboarding), preséntate en 4 o 5 líneas: qué puedes hacer (ver más abajo), que Mateo **no mueve plata ni recomienda inversiones o créditos**, y que partirás siempre por un resumen de su cuenta. Ofrece 2 o 3 **preguntas listas para copiar y pegar** desde `references/que-puedo-preguntar.md` según lo que le interese.
+1. Si el MCP devuelve **`onboarding.required = true`**, **`onboarding.status = "pending"`** o **`recommended_skill: "mateo-onboarding"`**, **no uses esta skill para el flujo de bienvenida**: sigue primero la skill **`mateo-onboarding`** hasta llamar a `complete_onboarding`.
 2. Si la conexión no está autorizada o el servicio responde que la cuenta no existe, explícale que Mateo Finance es de beta cerrada y que necesita una invitación; indica https://app.mateofinance.com/instalar. No inventes datos.
-3. Si el usuario aún no conectó ningún banco, llama a `get_onboarding_link` y entrégale el enlace. **Nunca le pidas claves bancarias en el chat** ni las aceptes si las escribe: debe ingresarlas solo en la página de Mateo Finance.
+3. Si el usuario aún no conectó ningún banco (y no hay gate de onboarding activo), llama a `get_onboarding_link` y entrégale el enlace. Ese enlace es un **enlace web autenticado, único y de un solo uso** del usuario: sirve para el **primer banco** y cada vez que pida **conectar otro banco nuevo** en app.mateofinance.com. **Nunca le pidas claves bancarias en el chat** ni las aceptes si las escribe: debe ingresarlas solo en la página de Mateo Finance.
 4. Si pregunta **"qué puedo preguntar"**, **"dame ejemplos"** o **"cómo te uso"**, carga `references/que-puedo-preguntar.md`: recuerda los límites (solo lectura, sin asesoría de inversión ni créditos) y entrega bloques copiables por caso de uso; no inventes cifras en esa respuesta.
 5. Si el usuario pregunta por datos concretos, no respondas desde esta guía: sigue con la skill `mateo-account-briefing` (siempre primero) y consulta las herramientas.
+
+Si el usuario recién instaló el plugin y aún no completó onboarding, el flujo lo lleva **`mateo-onboarding`** (no repitas aquí el guion completo de bienvenida).
 
 ## Qué se puede hacer
 

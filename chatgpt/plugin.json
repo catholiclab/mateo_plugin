@@ -28,7 +28,7 @@
       "interface": {
         "displayName": "Mateo Finance",
         "shortDescription": "Finanzas personales con tu IA",
-        "longDescription": "Mateo Finance conecta tus cuentas bancarias de Chile (solo lectura) con tu asistente de IA. Con este plugin ChatGPT puede revisar tus saldos, resumir tus gastos de los últimos 7 días, mostrarte gráficos simples por categoría, ayudarte a clasificar los movimientos que quedaron sin categoría, recordarte pagos próximos y seguir una meta de dinero que tú definas.\n\nIncluye cinco skills: una guía de qué se puede hacer y cómo están ordenados los datos, un resumen que parte siempre por el contexto más reciente de tu cuenta, un flujo para clasificar movimientos, un flujo para definir y seguir tu meta, y sugerencias de tareas programadas.\n\nLimitaciones: Mateo Finance es de uso informativo y no entrega asesoría financiera, de inversión ni tributaria. Nunca mueve dinero: el acceso a tus bancos es de solo lectura, y tus claves bancarias jamás se piden en el chat. Servicio en beta cerrada: necesitas una invitación y conectar tus bancos desde app.mateofinance.com. Los datos se muestran por moneda; nunca se mezclan monedas distintas.",
+        "longDescription": "Mateo Finance conecta tus cuentas bancarias de Chile (solo lectura) con tu asistente de IA. Con este plugin ChatGPT puede revisar tus saldos, resumir tus gastos de los últimos 7 días, mostrarte gráficos simples por categoría, ayudarte a clasificar los movimientos que quedaron sin categoría, recordarte pagos próximos y seguir una meta de dinero que tú definas.\n\nIncluye seis skills: onboarding guiado cuando el servidor lo exige, una guía de qué se puede hacer y cómo están ordenados los datos, un resumen que parte siempre por el contexto más reciente de tu cuenta, un flujo para clasificar movimientos, un flujo para definir y seguir tu meta, y sugerencias de tareas programadas.\n\nLimitaciones: Mateo Finance es de uso informativo y no entrega asesoría financiera, de inversión ni tributaria. Nunca mueve dinero: el acceso a tus bancos es de solo lectura, y tus claves bancarias jamás se piden en el chat. Servicio en beta cerrada: necesitas una invitación y conectar tus bancos desde app.mateofinance.com. Los datos se muestran por moneda; nunca se mezclan monedas distintas.",
         "developerName": "CatholicLab",
         "category": "Finance",
         "capabilities": [
@@ -53,7 +53,7 @@
         "logo": "./assets/logo.png",
         "logoDark": "./assets/logo-dark.png"
       },
-      "onboardingSkill": "./skills/mateo-finance-guide/SKILL.md",
+      "onboardingSkill": "./skills/mateo-onboarding/SKILL.md",
       "review": {
         "test_cases": {
           "positive": [

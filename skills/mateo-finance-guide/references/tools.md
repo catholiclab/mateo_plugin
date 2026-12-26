@@ -17,6 +17,7 @@ Antes de depender de una herramienta marcada "puede no existir", verifica que es
 | get_upcoming_payments | Pagos próximos | days |
 | list_categories | Categorías disponibles | — |
 | get_usage_guide | Guía de uso que publica el servidor | — |
+| get_onboarding_guide | Guía de onboarding que publica el servidor (respaldo para clientes sin skills) | — |
 | get_account_profile (puede no existir) | Datos de perfil de la cuenta | — |
 
 ## Escritura (piden confirmación del usuario antes de usarlas)
@@ -28,10 +29,12 @@ Antes de depender de una herramienta marcada "puede no existir", verifica que es
 | classify_pending | Clasifica hasta 100 movimientos de una vez | items[]: transaction_id, category_id, type (opcional) |
 | set_financial_goal (puede no existir) | Guarda, actualiza o borra la meta del usuario | description, target_amount?, currency?, target_date? |
 | trigger_sync | Pide sincronizar un banco (máx. 2 por día) | bank |
-| get_onboarding_link | Enlace para conectar bancos en app.mateofinance.com | — |
+| get_onboarding_link | Enlace web autenticado, único y de un solo uso del usuario para conectar el primer banco o agregar otro banco en app.mateofinance.com (expira en pocos minutos) | — |
+| complete_onboarding | Marca el onboarding como completado en el backend y desbloquea el resto de herramientas | skipped (opcional, boolean: true si el usuario saltó el onboarding a propósito) |
 
 ## Reglas de uso
 
+- **Gate estricto de onboarding:** si **cualquier** herramienta devuelve `onboarding.required = true` (o `onboarding.status = "pending"` / `recommended_skill: "mateo-onboarding"`), **detén** la consulta en curso, ejecuta la skill **`mateo-onboarding`** (o sigue `get_onboarding_guide` si el cliente no tiene skills) y llama a **`complete_onboarding`** al terminar (con `skipped=true` solo si el usuario pidió saltarlo).
 - Parte siempre por `get_account_summary`; si no existe, por `get_change_summary` + `get_balances`.
 - Las herramientas de escritura cambian los datos del usuario: confirma primero lo que vas a guardar (ver skill `mateo-classify-movements`).
 - No uses `trigger_sync` sin que el usuario lo pida o lo acepte; el límite es 2 por día.

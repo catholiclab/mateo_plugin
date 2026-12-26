@@ -9,6 +9,7 @@ Antes de responder cualquier pregunta financiera del usuario, obtén el contexto
 
 ## Paso 1: obtener el contexto
 
+0. Si `get_account_summary` (u otra herramienta que uses en este paso) devuelve **`onboarding.required = true`**, **`onboarding.status = "pending"`** o **`recommended_skill: "mateo-onboarding"`**, sigue primero la skill **`mateo-onboarding`** y llama a `complete_onboarding` al terminar; solo después continúa con este resumen.
 1. Si existe la herramienta `get_account_summary`, llámala (sin parámetros; si pasas `objective`, que sea una frase breve sin datos personales y que empiece con `panel` cuando vayas a graficar).
 2. Si no existe, o falla, usa la alternativa: `get_change_summary` (último reporte y análisis de IA) y `get_balances` (saldos). Para los gastos de 7 días usa `get_transactions` con `period_from` = hoy menos 7 días, `period_to` = hoy y `type` = `expense` (pagina hasta `total`) y agrupa por `category_name` y por moneda.
 3. Si el servidor responde que no hay bancos conectados, usa `get_onboarding_link` y detén el análisis (nunca pidas claves bancarias).
