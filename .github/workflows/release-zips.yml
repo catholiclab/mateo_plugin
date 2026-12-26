@@ -1,0 +1,102 @@
+name: Release plugin ZIPs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'chatgpt/**'
+      - 'claude/**'
+      - 'grokbot/**'
+      - 'skills/**'
+      - '.github/workflows/release-zips.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout FETCH_HEAD
+
+      - name: Verify no symlinks in plugin trees
+        run: |
+          set -euo pipefail
+          for dir in chatgpt claude grokbot; do
+            if find "$dir" -type l | grep -q .; then
+              echo "Symlinks found under $dir:"
+              find "$dir" -type l
+              exit 1
+            fi
+          done
+
+      - name: Build ZIP packages
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          pack() {
+            local src="$1"
+            local out="$2"
+            (
+              cd "$src"
+              find . -type f ! -name '.DS_Store' ! -path '*/.DS_Store' -print | sort | zip -@ -q "../dist/$out"
+            )
+          }
+          pack chatgpt mateo-finance-chatgpt.zip
+          pack claude mateo-finance-claude.zip
+          pack grokbot mateo-finance-grokbot.zip
+          ls -la dist/
+          for z in dist/*.zip; do
+            echo "== $z =="
+            unzip -l "$z" | head -20
+          done
+
+      - name: Publish GitHub Release (tag latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          body_file="$(mktemp)"
+          {
+            echo "Paquetes ZIP de Mateo Finance para ChatGPT, Claude y Grok Bot / Cursor."
+            echo ""
+            echo "**Commit:** \`${GITHUB_SHA}\`"
+            echo ""
+            echo "### Archivos"
+            echo "- \`mateo-finance-chatgpt.zip\`"
+            echo "- \`mateo-finance-claude.zip\`"
+            echo "- \`mateo-finance-grokbot.zip\`"
+            echo ""
+            echo "Descarga directa (URLs estables):"
+            echo "- https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/mateo-finance-chatgpt.zip"
+            echo "- https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/mateo-finance-claude.zip"
+            echo "- https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/mateo-finance-grokbot.zip"
+          } > "$body_file"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest \
+              --title "Mateo Finance Plugins (latest)" \
+              --notes-file "$body_file" \
+              --target "${GITHUB_SHA}" \
+              --latest
+          else
+            gh release create latest \
+              --title "Mateo Finance Plugins (latest)" \
+              --notes-file "$body_file" \
+              --target "${GITHUB_SHA}" \
+              --latest
+          fi
+          gh release upload latest \
+            dist/mateo-finance-chatgpt.zip \
+            dist/mateo-finance-claude.zip \
+            dist/mateo-finance-grokbot.zip \
+            --clobber

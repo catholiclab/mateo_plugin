@@ -6,7 +6,7 @@ Repositorio mínimo para publicar **Mateo Finance** (MCP + skills) en las tienda
 
 | Ruta | Uso |
 |------|-----|
-| `skills/` | **Fuente única** de las cinco skills (`mateo-finance-guide`, `mateo-account-briefing`, `mateo-classify-movements`, `mateo-financial-goal`, `mateo-proactive-updates`). |
+| `skills/` | **Fuente única** de las seis skills (`mateo-onboarding`, `mateo-finance-guide`, `mateo-account-briefing`, `mateo-classify-movements`, `mateo-financial-goal`, `mateo-proactive-updates`). |
 | `chatgpt/` | Raíz del ZIP para OpenAI (manifiesto portable + `mcp.json` + assets + copia de `skills/`). |
 | `claude/` | Carpeta que Anthropic lee en GitHub (`Plugin path = claude`). |
 | `grokbot/` | Manifiesto Cursor/Grok Bot + `mcp.json` + assets + copia de `skills/`. |
@@ -17,39 +17,75 @@ Conector MCP remoto común: `https://app.mateofinance.com/mcp` (OAuth; scopes t�
 
 ---
 
+## Descarga de paquetes `.zip` (GitHub Releases)
+
+En cada push a `main` que toque `chatgpt/`, `claude/`, `grokbot/` o `skills/`, GitHub Actions vuelve a generar y publicar tres ZIP en el release rolling **`latest`**. Los `.zip` **no** se guardan en el repositorio; solo en Releases.
+
+| Paquete | Descarga directa |
+|---------|------------------|
+| ChatGPT | [mateo-finance-chatgpt.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-chatgpt.zip) |
+| Claude | [mateo-finance-claude.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-claude.zip) |
+| Grok Bot / Cursor | [mateo-finance-grokbot.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-grokbot.zip) |
+
+También puedes disparar el workflow manualmente en **Actions → Release plugin ZIPs → Run workflow**.
+
+---
+
 ## ChatGPT (OpenAI)
 
-1. Empaqueta **solo** el contenido de `chatgpt/` (no commitees el ZIP):
+**Opción recomendada — ZIP desde GitHub Releases**
 
-   ```bash
-   cd chatgpt && zip -r ../mateo-finance-chatgpt.zip .
-   ```
+1. Descarga [mateo-finance-chatgpt.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-chatgpt.zip).
+2. Sube el archivo en el flujo de revisión / instalación de plugins de OpenAI (ChatGPT).
 
-2. Sube el ZIP en el flujo de revisión de plugins de OpenAI.
-3. Requisitos habituales de revisión: verificación de identidad/marca, dominio `mateofinance.com`, OAuth con DCR en `mcp.json`, cuenta demo con bancos de prueba y casos en `plugin.json` → `extensions.com.openai.review`.
+**Alternativa — empaquetar en local** (no commitees el ZIP):
+
+```bash
+cd chatgpt && zip -r ../mateo-finance-chatgpt.zip .
+```
+
+Requisitos habituales de revisión: verificación de identidad/marca, dominio `mateofinance.com`, OAuth con DCR en `mcp.json`, cuenta demo con bancos de prueba y casos en `plugin.json` → `extensions.com.openai.review`.
 
 ---
 
 ## Claude (Anthropic)
 
+Puedes instalar el plugin de dos maneras:
+
+### 1. Desde el repositorio (GitHub) — recomendado para el directorio público
+
 1. Repo público: `https://github.com/catholiclab/mateo_plugin`.
 2. En el portal de plugins de Claude, **Plugin path** = `claude` (sin ZIP).
 3. Si el conector MCP no aparece solo, regístralo apuntando a `claude/.mcp.json` / URL `https://app.mateofinance.com/mcp`.
-4. Revisa `claude/README.md` (requerido por Claude) y las cinco skills en `claude/skills/`.
+4. Revisa `claude/README.md` (requerido por Claude) y las seis skills en `claude/skills/`.
+
+### 2. Con archivo `.zip`
+
+1. Descarga [mateo-finance-claude.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-claude.zip).
+2. Sube el ZIP en el flujo de plugins de Claude donde se acepte paquete local.
 
 ---
 
 ## Grok Bot / Cursor
 
-1. Envío en [Submit a plugin](https://grok.com/marketplace/submit-a-plugin): repo `catholiclab/mateo_plugin` (carpeta `grokbot/`) o URL del MCP; marca **Grok Bot** y **Cursor** según corresponda (sin ZIP).
-2. Logo en `grokbot/assets/` y cuenta demo para revisión.
-3. **Grok chat** en marketplace figura como *coming soon*; hoy el MCP manual suele configurarse en [grok.com/connectors](https://grok.com/connectors).
+### 1. Con archivo `.zip`
+
+1. Descarga [mateo-finance-grokbot.zip](https://github.com/catholiclab/mateo_plugin/releases/latest/download/mateo-finance-grokbot.zip).
+2. Instálalo o súbelo donde el cliente (Grok Bot / Cursor) acepte un paquete ZIP de plugin.
+
+### 2. Desde el repositorio (Marketplace)
+
+1. Envío en [Submit a plugin](https://grok.com/marketplace/submit-a-plugin): URL del repo `https://github.com/catholiclab/mateo_plugin` (carpeta `grokbot/` en el marketplace) o URL del MCP.
+2. Marca **Grok Bot** y **Cursor** según corresponda.
+3. Logo en `grokbot/assets/` y cuenta demo para revisión.
+
+**Grok chat** en marketplace figura como *coming soon*; hoy el MCP manual suele configurarse en [grok.com/connectors](https://grok.com/connectors).
 
 ---
 
 ## Gemini (Google Connected Apps Platform)
 
-**Diferencia clave:** la tienda de consumo de Gemini **no sube skills** del repo. Solo registras el **servidor MCP remoto** + **OAuth 2.1** (PKCE + DCR). Las reglas de las cinco skills (empezar por el resumen, nunca pedir claves bancarias, no asesoría de inversión, no mover dinero, no mezclar monedas) deben vivir en las **`instructions` del servidor MCP** y en las descripciones de cada tool en el backend.
+**Diferencia clave:** la tienda de consumo de Gemini **no sube skills** del repo. Solo registras el **servidor MCP remoto** + **OAuth 2.1** (PKCE + DCR). Las reglas de las seis skills (empezar por el resumen, nunca pedir claves bancarias, no asesoría de inversión, no mover dinero, no mezclar monedas) deben vivir en las **`instructions` del servidor MCP** y en las descripciones de cada tool en el backend.
 
 Los skills sí pueden empaquetarse aparte para **Gemini CLI** (`gemini-extension.json`) o **Gemini Enterprise** (ZIPs propios); este repo no incluye esos paquetes.
 
