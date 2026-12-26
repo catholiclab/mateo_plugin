@@ -46,8 +46,8 @@
           "¿Cuánto llevo de ingreso real y gastos este mes en CLP, sin traspasos entre mis cuentas ni giros de línea?",
           "¿Qué pagos vencen en los próximos 7 días y en qué categorías gasté más que el mes pasado?"
         ],
-        "brandColor": "#0F766E",
-        "brandColorDark": "#5EEAD4",
+        "brandColor": "#2541B2",
+        "brandColorDark": "#5B7CFA",
         "composerIcon": "./assets/icon.png",
         "composerIconDark": "./assets/icon-dark.png",
         "logo": "./assets/logo.png",
